@@ -12,19 +12,29 @@ hl.monitor({
 
 -- TWO monitor config
 hl.monitor({
-    output   = "DP-1",
+    output   = "desc:ASUSTek COMPUTER INC XG27UCS SBLMTF105743",
     mode     = "3840x2160@160",
     position = "0x0",
     scale    = "1.33",
 })
 
 hl.monitor({
-    output   = "HDMI-A-1",
+    output   = "desc:BNQ BenQ EX2780Q 68M01740019",
     mode     = "2560x1440@144",
     position = "-2560x160",
     scale    = 1
 })
 
+
+-- Virtual display for Sunshine/Moonlight (created by sunshine-start.sh).
+-- Static rule so `hyprctl reload` doesn't reset it to the catch-all
+-- rule above (preferred/auto/auto -> scale 2, position next to DP).
+hl.monitor({
+    output   = "HEADLESS-1",
+    mode     = "1920x1080@60.00",
+    position = "9999x0",
+    scale    = 1,
+})
 
 --------------------------------
 ---- WORKSPACE -> MONITOR ------
@@ -35,8 +45,8 @@ hl.monitor({
 -- (DP-1), quindi in pratica tutti i workspace stanno su DP-1.
 -- Quando HDMI-A-1 viene scollegato, Hyprland sposta da solo i suoi
 -- workspace su DP-1.
-local MAIN_MONITOR   = "DP-1"
-local SECOND_MONITOR = "HDMI-A-1"
+local MAIN_MONITOR   = "desc:ASUSTek COMPUTER INC XG27UCS SBLMTF105743"
+local SECOND_MONITOR = "desc:BNQ BenQ EX2780Q 68M01740019"
 
 for i = 1, 8 do
     hl.workspace_rule({
@@ -58,7 +68,7 @@ end
 -- (la regola vale solo per i workspace creati dopo, quelli gia'
 -- esistenti restano su DP-1 senza questo spostamento esplicito).
 hl.on("monitor.added", function(monitor)
-    if not monitor or monitor.name ~= SECOND_MONITOR then
+    if not monitor or "desc:" .. (monitor.description or "") ~= SECOND_MONITOR then
         return
     end
     for i = 9, 10 do

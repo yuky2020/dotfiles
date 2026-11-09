@@ -15,6 +15,12 @@
 
 LOG="$HOME/.local/share/sunshine-headless.log"
 
+# Physical main monitor, resolved by EDID description: connector names
+# (DP-1, DP-3, ...) change across kernel/NVIDIA driver updates.
+PHYS_DESC="XG27UCS"
+PHYS=$(hyprctl monitors -j | python3 -c \
+    "import sys,json; ms=[m['name'] for m in json.load(sys.stdin) if '$PHYS_DESC' in m['description']]; print(ms[0] if ms else 'DP-1')")
+
 # Detect Hyprland config provider
 HYPR_CONF_PROVIDER=legacy
 if [ "$(hyprctl dispatch 'hl.dsp.no_op()')" = "ok" ] ; then
@@ -71,7 +77,7 @@ else
 fi
 
 # Re-pin workspaces 1-10 to HEADLESS via hyprctl keyword BEFORE moving them.
-# Without this re-pin, the static "monitor:DP-1" rule from sunshine-start.sh
+# Without this re-pin, the static "monitor:$PHYS" rule from sunshine-start.sh
 # yanks each workspace back to DP-1 the instant the remote user dispatches
 # `workspace N`, leaving the cursor on the (DPMS-off) physical monitor while
 # Sunshine still captures HEADLESS — symptom: windows visible, mouse stuck.
@@ -84,7 +90,7 @@ else
 fi
 
 WS_IDS=$(hyprctl workspaces -j | python3 -c \
-    "import sys,json; [print(w['id']) for w in json.load(sys.stdin) if w['monitor']=='DP-1' and w['id']>0]")
+    "import sys,json; [print(w['id']) for w in json.load(sys.stdin) if w['monitor']=='$PHYS' and w['id']>0]")
 
 for id in $WS_IDS; do
     if [ $HYPR_CONF_PROVIDER = "lua" ] ; then
@@ -97,11 +103,11 @@ done
 if [ $HYPR_CONF_PROVIDER = "lua" ] ; then
     hyprctl dispatch "hl.dsp.focus({ monitor=\"$HEADLESS\"})"
     # --- 4. turn off the physical monitor ---------------------------------------
-    hyprctl dispatch 'hl.dsp.dpms({ action="off", monitor="DP-1"})'
+    hyprctl dispatch "hl.dsp.dpms({ action=\"off\", monitor=\"$PHYS\"})"
 else
     hyprctl dispatch focusmonitor "$HEADLESS"
     # --- 4. turn off the physical monitor ---------------------------------------
-    hyprctl dispatch dpms off DP-1
+    hyprctl dispatch dpms off $PHYS
 fi
 
 echo "$(date -Iseconds) Client connected, workspaces migrated to $HEADLESS" >> "$LOG"

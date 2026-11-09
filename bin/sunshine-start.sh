@@ -13,6 +13,12 @@
 # HEADLESS monitor and sets workspaces 1-10 as defaults on DP-1.
 
 LOG="$HOME/.local/share/sunshine-headless.log"
+
+# Physical main monitor, resolved by EDID description: connector names
+# (DP-1, DP-3, ...) change across kernel/NVIDIA driver updates.
+PHYS_DESC="XG27UCS"
+PHYS=$(hyprctl monitors -j | python3 -c \
+    "import sys,json; ms=[m['name'] for m in json.load(sys.stdin) if '$PHYS_DESC' in m['description']]; print(ms[0] if ms else 'DP-1')")
 CONF="$HOME/.config/sunshine/sunshine.conf"
 
 # Detect Hyprland config provider
@@ -53,10 +59,10 @@ sleep 0.3
 # Workspaces 1-10 default to DP-1; workspace 11 lives on HEADLESS and serves
 # as the "remote" workspace that connect.sh migrates into.
 if [ $HYPR_CONF_PROVIDER = "lua" ] ; then
-    hyprctl eval 'for ws = 1,10 do hl.workspace_rule({workspace=ws, monitor="DP-1", default=true, persistent=false}) end' >> "$LOG" 2>&1
+    hyprctl eval "for ws = 1,10 do hl.workspace_rule({workspace=ws, monitor=\"$PHYS\", default=true, persistent=false}) end" >> "$LOG" 2>&1
 else
     for ws in 1 2 3 4 5 6 7 8 9 10; do
-        hyprctl keyword workspace "$ws, monitor:DP-1, default:true, persistent:false" >> "$LOG" 2>&1
+        hyprctl keyword workspace "$ws, monitor:$PHYS, default:true, persistent:false" >> "$LOG" 2>&1
     done
 fi
 

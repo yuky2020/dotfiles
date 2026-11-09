@@ -11,6 +11,12 @@
 
 LOG="$HOME/.local/share/sunshine-headless.log"
 
+# Physical main monitor, resolved by EDID description: connector names
+# (DP-1, DP-3, ...) change across kernel/NVIDIA driver updates.
+PHYS_DESC="XG27UCS"
+PHYS=$(hyprctl monitors -j | python3 -c \
+    "import sys,json; ms=[m['name'] for m in json.load(sys.stdin) if '$PHYS_DESC' in m['description']]; print(ms[0] if ms else 'DP-1')")
+
 # Detect Hyprland config provider
 HYPR_CONF_PROVIDER=legacy
 if [ "$(hyprctl dispatch 'hl.dsp.no_op()')" = "ok" ] ; then
@@ -25,19 +31,19 @@ HEADLESS=$(hyprctl monitors -j | python3 -c \
 
 # --- 2. turn the physical monitor back on -----------------------------------
 if [ $HYPR_CONF_PROVIDER = "lua" ] ; then
-    hyprctl dispatch 'hl.dsp.dpms({ action="on", monitor="DP-1"})'
+    hyprctl dispatch "hl.dsp.dpms({ action=\"on\", monitor=\"$PHYS\"})"
 else
-    hyprctl dispatch dpms on DP-1
+    hyprctl dispatch dpms on $PHYS
 fi
 
 # --- 3. re-pin workspaces 1-10 back to DP-1 then migrate them --------------
 # Mirror of connect.sh: re-pin BEFORE moving so the workspaces stay on DP-1
 # afterwards instead of being pulled back to HEADLESS by leftover rules.
 if [ $HYPR_CONF_PROVIDER = "lua" ] ; then
-    hyprctl eval 'for ws = 1,10 do hl.workspace_rule({workspace=ws, monitor="DP-1", persistent=false}) end' >/dev/null 2>&1
+    hyprctl eval "for ws = 1,10 do hl.workspace_rule({workspace=ws, monitor=\"$PHYS\", persistent=false}) end" >/dev/null 2>&1
 else
     for ws in 1 2 3 4 5 6 7 8 9 10; do
-        hyprctl keyword workspace "$ws, monitor:DP-1, persistent:false" >/dev/null 2>&1
+        hyprctl keyword workspace "$ws, monitor:$PHYS, persistent:false" >/dev/null 2>&1
     done
 fi
 
@@ -47,18 +53,18 @@ if [ -n "$HEADLESS" ]; then
 
     for id in $WS_IDS; do
         if [ $HYPR_CONF_PROVIDER = "lua" ] ; then
-            hyprctl dispatch "hl.dsp.workspace.move({ workspace=\"$id\", monitor=\"DP-1\" })"
+            hyprctl dispatch "hl.dsp.workspace.move({ workspace=\"$id\", monitor=\"$PHYS\" })"
         else
-            hyprctl dispatch moveworkspacetomonitor "$id" DP-1
+            hyprctl dispatch moveworkspacetomonitor "$id" $PHYS
         fi
     done
 fi
 
 
 if [ $HYPR_CONF_PROVIDER = "lua" ] ; then
-    hyprctl dispatch 'hl.dsp.focus({ monitor="DP-1"})'
+    hyprctl dispatch "hl.dsp.focus({ monitor=\"$PHYS\"})"
 else
-    hyprctl dispatch focusmonitor DP-1
+    hyprctl dispatch focusmonitor $PHYS
 fi
 
-echo "$(date -Iseconds) Client disconnected, workspaces returned to DP-1" >> "$LOG"
+echo "$(date -Iseconds) Client disconnected, workspaces returned to $PHYS" >> "$LOG"

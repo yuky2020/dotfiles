@@ -14,6 +14,12 @@
 
 LOG="$HOME/.local/share/sunshine-headless.log"
 
+# Physical main monitor, resolved by EDID description: connector names
+# (DP-1, DP-3, ...) change across kernel/NVIDIA driver updates.
+PHYS_DESC="XG27UCS"
+PHYS=$(hyprctl monitors -j | python3 -c \
+    "import sys,json; ms=[m['name'] for m in json.load(sys.stdin) if '$PHYS_DESC' in m['description']]; print(ms[0] if ms else 'DP-1')")
+
 # Give Hyprland a beat to finish reattaching outputs after resume.
 sleep 1
 
@@ -35,6 +41,6 @@ fi
 #    forces Hyprland to commit a new frame to the headless scanout.
 hyprctl dispatch focusmonitor "$HEADLESS" >> "$LOG" 2>&1
 sleep 0.2
-hyprctl dispatch focusmonitor DP-1 >> "$LOG" 2>&1
+hyprctl dispatch focusmonitor $PHYS >> "$LOG" 2>&1
 
 echo "$(date -Iseconds) after_sleep: dpms-on + repaint kick on $HEADLESS" >> "$LOG"

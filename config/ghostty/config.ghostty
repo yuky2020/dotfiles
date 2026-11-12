@@ -8,3 +8,7 @@ font-family = JetBrains Mono
 adjust-cell-height = -1
 
 keybind = shift+enter=text:\x1b\r
+
+# ctrl+enter -> passa al programma (es. Claude Code) invece di fullscreen
+keybind = ctrl+enter=unbind
+keybind = ctrl+shift+enter=toggle_fullscreen

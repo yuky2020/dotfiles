@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch the Noctalia wallpaper for the Cockpit login background
+
+[Path]
+PathChanged=%h/.local/state/noctalia/settings.toml
+Unit=cockpit-login-bg.service
+
+[Install]
+WantedBy=default.target

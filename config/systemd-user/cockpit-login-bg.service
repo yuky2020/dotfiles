@@ -1,0 +1,9 @@
+[Unit]
+Description=Sync Cockpit login background with the Noctalia wallpaper
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/cockpit-login-bg
+
+[Install]
+WantedBy=default.target

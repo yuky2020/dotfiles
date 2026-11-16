@@ -1,0 +1,13 @@
+# Re-apply the Dracula theme after Cockpit (or a Cockpit plugin) ships new stylesheets or terminal code.
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Target = usr/share/cockpit/*/*.css
+Target = usr/share/cockpit/*/*.css.gz
+Target = usr/share/cockpit/systemd/terminal.js.gz
+
+[Action]
+Description = Applying Dracula theme to Cockpit...
+When = PostTransaction
+Exec = /usr/local/bin/cockpit-dracula-apply

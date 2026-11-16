@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Copy the desktop wallpaper to the Cockpit login page background.
+# Run by cockpit-login-bg.path (systemd user unit) whenever the wallpaper changes.
+# Output: /var/lib/cockpit-login-bg/login-bg.jpg (dir owned by this user, set up by
+# install.sh), at most 2560x1440, so the login page stays light.
+#
+# Source, first match wins:
+#   1. an image file given as argument, or in $COCKPIT_BG_IMAGE
+#   2. Noctalia Shell: wallpaper of monitor $COCKPIT_BG_MONITOR (default DP-1),
+#      else its last or default wallpaper, from ~/.local/state/noctalia/settings.toml
+#
+# Usage: cockpit-login-bg [IMAGE]
+
+set -euo pipefail
+
+IMAGE="${1:-${COCKPIT_BG_IMAGE:-}}"
+MONITOR="${COCKPIT_BG_MONITOR:-DP-1}"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/settings.toml"
+OUT_DIR=/var/lib/cockpit-login-bg
+OUT="$OUT_DIR/login-bg.jpg"
+STAMP="$OUT_DIR/.source"
+
+[ -w "$OUT_DIR" ] || { echo "$OUT_DIR not writable, run install.sh" >&2; exit 1; }
+
+if [ -n "$IMAGE" ]; then
+    src="$IMAGE"
+elif [ -f "$STATE" ]; then
+    src="$(python3 -I - "$STATE" "$MONITOR" <<'PY'
+import sys, tomllib
+with open(sys.argv[1], "rb") as f:
+    wp = tomllib.load(f).get("wallpaper", {})
+for entry in (wp.get("monitors", {}).get(sys.argv[2]), wp.get("last"), wp.get("default")):
+    if entry and entry.get("path"):
+        print(entry["path"])
+        break
+PY
+)"
+else
+    echo "no image given and no Noctalia state at $STATE" >&2
+    exit 1
+fi
+
+[ -n "$src" ] && [ -f "$src" ] || { echo "wallpaper not found: ${src:-none}" >&2; exit 1; }
+
+# Skip when the source and its mtime did not change.
+key="$src $(stat -c %Y "$src")"
+if [ -f "$OUT" ] && [ "$(cat "$STAMP" 2>/dev/null)" = "$key" ]; then
+    exit 0
+fi
+
+tmp="$(mktemp "$OUT_DIR/.login-bg.XXXXXX.jpg")"
+trap 'rm -f "$tmp"' EXIT
+magick -quiet "${src}[0]" -auto-orient -resize '2560x1440^>' -strip -quality 85 "$tmp"
+chmod 644 "$tmp"
+mv "$tmp" "$OUT"
+printf '%s\n' "$key" > "$STAMP"
+echo "cockpit login background <- $src"

@@ -1,0 +1,112 @@
+/* cockpit-dracula: Dracula palette for Cockpit's PatternFly 6 dark theme.
+ *
+ * Appended to every Cockpit package stylesheet by cockpit-dracula-apply
+ * (re-run by a pacman hook after each Cockpit upgrade). It only remaps the
+ * "--pf-t--global--dark--*" primitives, so it applies when Cockpit's style
+ * is Dark (or Auto with a dark browser). `:root.pf-v6-theme-dark` beats
+ * PatternFly's `:root:where(.pf-v6-theme-dark)` on specificity.
+ *
+ * Dracula: https://draculatheme.com/contribute
+ *   bg #282a36  current #44475a  fg #f8f8f2  comment #6272a4
+ *   cyan #8be9fd  green #50fa7b  orange #ffb86c  pink #ff79c6
+ *   purple #bd93f9  red #ff5555  yellow #f1fa8c
+ */
+:root.pf-v6-theme-dark {
+    /* surfaces */
+    --pf-t--global--dark--background--color--100: #191a21;
+    --pf-t--global--dark--background--color--200: #282a36;
+    --pf-t--global--dark--background--color--300: #343746;
+    --pf-t--global--dark--background--color--400: #f8f8f2;
+    --pf-t--global--dark--background--color--450: #e6e6e0;
+    --pf-t--global--dark--background--color--500: rgb(25 26 33 / .8);
+    --pf-t--global--dark--background--color--600: rgb(98 114 164 / .2);
+    --pf-t--global--dark--background--color--700: rgb(98 114 164 / .35);
+    --pf-t--global--dark--background--color--highlight--100: #f1fa8c;
+    --pf-t--global--dark--background--color--highlight--200: #e6f070;
+
+    /* borders */
+    --pf-t--global--dark--border--color--50: #343746;
+    --pf-t--global--dark--border--color--100: #44475a;
+    --pf-t--global--dark--border--color--200: #6272a4;
+    --pf-t--global--dark--border--color--300: #8b95c0;
+
+    /* brand = purple, accent = pink */
+    --pf-t--global--dark--color--brand--100: #bd93f9;
+    --pf-t--global--dark--color--brand--200: #caa9fa;
+    --pf-t--global--dark--color--brand--300: #d6bcfb;
+    --pf-t--global--dark--color--brand--accent--100: #ff79c6;
+    --pf-t--global--dark--color--brand--accent--200: #ff92d0;
+    --pf-t--global--dark--color--brand--accent--300: #ff5fb8;
+    --pf-t--global--dark--color--brand--subtle--100: #3b2f5c;
+    --pf-t--global--dark--color--brand--subtle--200: #4b3a75;
+    --pf-t--global--dark--color--brand--subtle--300: #bd93f9;
+    --pf-t--global--dark--focus-ring--color--100: #ff79c6;
+    --pf-t--global--dark--color--favorite--100: #f1fa8c;
+    --pf-t--global--dark--color--favorite--200: #f6fbb4;
+
+    /* text and icons */
+    --pf-t--global--dark--text--color--100: #f8f8f2;
+    --pf-t--global--dark--text--color--200: #a9b1d6;
+    --pf-t--global--dark--text--color--300: #282a36;
+    --pf-t--global--dark--text--color--400: #ff5555;
+    --pf-t--global--dark--text--color--link--100: #8be9fd;
+    --pf-t--global--dark--text--color--link--200: #a4f0ff;
+    --pf-t--global--dark--text--color--link--300: #ff79c6;
+    --pf-t--global--dark--text--color--link--400: #ff92d0;
+    --pf-t--global--dark--icon--color--100: #f8f8f2;
+    --pf-t--global--dark--icon--color--200: #a9b1d6;
+    --pf-t--global--dark--icon--color--300: #282a36;
+
+    /* status */
+    --pf-t--global--dark--color--status--danger--100: #ff5555;
+    --pf-t--global--dark--color--status--danger--200: #ff6e6e;
+    --pf-t--global--dark--color--status--danger--250: #ff8686;
+    --pf-t--global--dark--color--status--danger--300: #ff9e9e;
+    --pf-t--global--dark--color--status--warning--100: #f1fa8c;
+    --pf-t--global--dark--color--status--warning--200: #f6fbb4;
+    --pf-t--global--dark--color--status--success--100: #50fa7b;
+    --pf-t--global--dark--color--status--success--200: #69ff94;
+    --pf-t--global--dark--color--status--success--300: #8affab;
+    --pf-t--global--dark--color--status--info--100: #bd93f9;
+    --pf-t--global--dark--color--status--info--200: #caa9fa;
+    --pf-t--global--dark--color--status--info--300: #d6bcfb;
+    --pf-t--global--dark--color--status--custom--100: #8be9fd;
+    --pf-t--global--dark--color--status--custom--200: #a4f0ff;
+    --pf-t--global--dark--color--status--custom--300: #c0f5ff;
+    --pf-t--global--dark--color--severity--critical--100: #ff5555;
+    --pf-t--global--dark--color--severity--critical--200: #ff6e6e;
+    --pf-t--global--dark--color--severity--important--100: #ffb86c;
+    --pf-t--global--dark--color--severity--moderate--100: #f1fa8c;
+    --pf-t--global--dark--color--severity--minor--100: #6272a4;
+    --pf-t--global--dark--color--severity--none--100: #8be9fd;
+
+    /* labels and charts ("nonstatus") */
+    --pf-t--global--dark--color--nonstatus--blue--100: #8be9fd;
+    --pf-t--global--dark--color--nonstatus--blue--200: #a4f0ff;
+    --pf-t--global--dark--color--nonstatus--blue--300: #c0f5ff;
+    --pf-t--global--dark--color--nonstatus--teal--100: #8be9fd;
+    --pf-t--global--dark--color--nonstatus--teal--200: #a4f0ff;
+    --pf-t--global--dark--color--nonstatus--teal--300: #c0f5ff;
+    --pf-t--global--dark--color--nonstatus--green--100: #50fa7b;
+    --pf-t--global--dark--color--nonstatus--green--200: #69ff94;
+    --pf-t--global--dark--color--nonstatus--green--300: #8affab;
+    --pf-t--global--dark--color--nonstatus--orange--100: #ffb86c;
+    --pf-t--global--dark--color--nonstatus--orange--200: #ffc78a;
+    --pf-t--global--dark--color--nonstatus--orange--300: #ffd6a8;
+    --pf-t--global--dark--color--nonstatus--orangered--100: #ff6e6e;
+    --pf-t--global--dark--color--nonstatus--orangered--200: #ff8686;
+    --pf-t--global--dark--color--nonstatus--orangered--300: #ff9e9e;
+    --pf-t--global--dark--color--nonstatus--red--100: #ff5555;
+    --pf-t--global--dark--color--nonstatus--red--200: #ff6e6e;
+    --pf-t--global--dark--color--nonstatus--red--300: #ff8686;
+    --pf-t--global--dark--color--nonstatus--purple--100: #bd93f9;
+    --pf-t--global--dark--color--nonstatus--purple--200: #caa9fa;
+    --pf-t--global--dark--color--nonstatus--purple--300: #d6bcfb;
+    --pf-t--global--dark--color--nonstatus--yellow--100: #f1fa8c;
+    --pf-t--global--dark--color--nonstatus--yellow--200: #f6fbb4;
+    --pf-t--global--dark--color--nonstatus--yellow--300: #fafcd0;
+    --pf-t--global--dark--color--nonstatus--gray--50: #44475a;
+    --pf-t--global--dark--color--nonstatus--gray--100: #6272a4;
+    --pf-t--global--dark--color--nonstatus--gray--200: #7a88b6;
+    --pf-t--global--dark--color--nonstatus--gray--300: #949fc6;
+}

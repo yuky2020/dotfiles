@@ -2,7 +2,7 @@
 # Install these dotfiles: packages (via paru) + symlinks into ~/.config and ~/.local/bin.
 # Existing configs are moved to ~/.config/dotfiles-backup-<timestamp> before linking.
 #
-# Usage: ./install.sh [--no-packages] [--no-sunshine]
+# Usage: ./install.sh [--no-packages] [--no-sunshine] [--no-cockpit]
 
 set -euo pipefail
 
@@ -13,10 +13,12 @@ SUNSHINE_SCRIPTS=(sunshine-start.sh sunshine-connect.sh sunshine-disconnect.sh s
 
 INSTALL_PACKAGES=1
 INSTALL_SUNSHINE=1
+INSTALL_COCKPIT=1
 for arg in "$@"; do
     case "$arg" in
         --no-packages) INSTALL_PACKAGES=0 ;;
         --no-sunshine) INSTALL_SUNSHINE=0 ;;
+        --no-cockpit)  INSTALL_COCKPIT=0 ;;
         -h|--help) sed -n '2,5p' "$0"; exit 0 ;;
         *) echo "Unknown option: $arg" >&2; exit 1 ;;
     esac
@@ -70,6 +72,12 @@ fi
 sed -i "s|\"/home/[^/\"]*/Pictures/Wallpapers\"|\"$HOME/Pictures/Wallpapers\"|" \
     "$DOTFILES/config/noctalia/settings.json"
 mkdir -p "$HOME/Pictures/Wallpapers"
+
+# --- 4. cockpit theme -------------------------------------------------------
+# Dracula theme + login background that follows the Noctalia wallpaper (uses sudo).
+if [ $INSTALL_COCKPIT = 1 ] && [ -d /usr/share/cockpit ]; then
+    "$DOTFILES/cockpit/install.sh"
+fi
 
 echo
 echo "Done. Next steps:"

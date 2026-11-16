@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Append the Dracula token overrides to every Cockpit package stylesheet.
+# Cockpit pages are iframes that each load their own CSS, so a single global
+# stylesheet cannot theme them. Idempotent: an old block is replaced, not duplicated.
+# Run as root. The pacman hook 95-cockpit-dracula.hook runs it after Cockpit upgrades.
+#
+# Usage: cockpit-dracula-apply [--remove]
+
+set -euo pipefail
+
+THEME=/usr/local/share/cockpit-dracula/dracula-theme.css
+ROOT=/usr/share/cockpit
+BEGIN='/* >>> cockpit-dracula >>> */'
+END='/* <<< cockpit-dracula <<< */'
+
+remove=0
+[ "${1:-}" = "--remove" ] && remove=1
+[ $remove = 1 ] || [ -f "$THEME" ] || { echo "missing $THEME" >&2; exit 1; }
+
+# strip_block: read CSS on stdin, drop any previous cockpit-dracula block.
+strip_block() { sed '\|/\* >>> cockpit-dracula >>> \*/|,\|/\* <<< cockpit-dracula <<< \*/|d'; }
+
+# patch <css text on stdin> -> patched css on stdout
+# The block must start on its own line, or strip_block would delete the last CSS line.
+patch() {
+    strip_block | sed -e '$a\'
+    if [ $remove = 0 ]; then
+        printf '%s\n' "$BEGIN"
+        cat "$THEME"
+        printf '%s\n' "$END"
+    fi
+}
+
+count=0
+# static/login.css is themed by branding.css instead.
+while IFS= read -r -d '' f; do
+    tmp="$(mktemp "${f}.XXXXXX")"
+    case "$f" in
+        *.css.gz) zcat "$f" | patch | gzip -9n > "$tmp" ;;
+        *.css)    patch < "$f" > "$tmp" ;;
+    esac
+    chmod 644 "$tmp"
+    mv "$tmp" "$f"
+    count=$((count + 1))
+done < <(find "$ROOT" -mindepth 2 -maxdepth 2 \( -name '*.css' -o -name '*.css.gz' \) \
+         ! -path "$ROOT/static/*" ! -path "$ROOT/branding/*" -print0)
+
+[ $remove = 1 ] && echo "cockpit-dracula: removed from $count stylesheets" \
+                || echo "cockpit-dracula: applied to $count stylesheets"
+
+# --- terminal --------------------------------------------------------------
+# The terminal page (xterm.js) takes its colors from a JS object, not from CSS.
+# Swap the default "black-theme" (#000/#fff) for the Dracula xterm palette.
+# The /*cockpit-dracula*/ marker makes this idempotent and reversible.
+TERMJS="$ROOT/systemd/terminal.js.gz"
+if [ -f "$TERMJS" ]; then
+    tmp="$(mktemp "${TERMJS}.XXXXXX")"
+    zcat "$TERMJS" | python3 -I -c '
+import sys
+remove = sys.argv[1] == "1"
+orig = "\"black-theme\":{background:\"#000000\",foreground:\"#ffffff\"}"
+dracula = ("\"black-theme\":/*cockpit-dracula*/{background:\"#282a36\",foreground:\"#f8f8f2\","
+    "cursor:\"#f8f8f2\",cursorAccent:\"#282a36\",selection:\"#44475a\",selectionBackground:\"#44475a\","
+    "black:\"#21222c\",red:\"#ff5555\",green:\"#50fa7b\",yellow:\"#f1fa8c\",blue:\"#bd93f9\","
+    "magenta:\"#ff79c6\",cyan:\"#8be9fd\",white:\"#f8f8f2\",brightBlack:\"#6272a4\",brightRed:\"#ff6e6e\","
+    "brightGreen:\"#69ff94\",brightYellow:\"#ffffa5\",brightBlue:\"#d6acff\",brightMagenta:\"#ff92df\","
+    "brightCyan:\"#a4ffff\",brightWhite:\"#ffffff\"}")
+s = sys.stdin.read()
+src, dst = (dracula, orig) if remove else (orig, dracula)
+if src in s:
+    s = s.replace(src, dst, 1)
+elif dst not in s:
+    print("cockpit-dracula: terminal theme not found, terminal left unchanged", file=sys.stderr)
+sys.stdout.write(s)
+' "$remove" | gzip -9n > "$tmp"
+    chmod 644 "$tmp"
+    mv "$tmp" "$TERMJS"
+    echo "cockpit-dracula: terminal theme $([ $remove = 1 ] && echo restored || echo applied)"
+fi

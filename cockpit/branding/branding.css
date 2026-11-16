@@ -1,0 +1,88 @@
+/* cockpit-dracula: login page branding (Dracula + live desktop wallpaper).
+ *
+ * Installed to /usr/share/cockpit/branding/<os-release ID>/ by cockpit/install.sh.
+ * login-bg.jpg is a symlink to /var/lib/cockpit-login-bg/login-bg.jpg, which the
+ * user service cockpit-login-bg.path refreshes whenever the Noctalia wallpaper changes.
+ * The shell frame also loads this file; the rules below only target the login page.
+ */
+
+#badge {
+    inline-size: 120px;
+    block-size: 120px;
+    background-image: url("logo.svg");
+    background-size: contain;
+    background-repeat: no-repeat;
+    filter: drop-shadow(0 4px 16px rgb(0 0 0 / .5));
+}
+
+#brand::before {
+    content: "${PRETTY_NAME}";
+}
+
+/* Dracula is dark-only: same colors whatever the browser prefers. */
+html body.login-pf,
+html.pf-v6-theme-dark body.login-pf {
+    --color-background: rgb(40 42 54 / .80);
+    --color-body-background: #282a36;
+    --color-text: #f8f8f2;
+    --color-text-light: #a9b1d6;
+    --color-text-lighter: #a9b1d6;
+    --color-text-white: #282a36;
+    --color-secondary-text: #f8f8f2;
+    --color-primary: #bd93f9;
+    --color-primary-active: #ff79c6;
+    --color-link: #8be9fd;
+    --color-link-active: #ff79c6;
+    --color-border: #6272a4;
+    --color-border-light: #6272a4;
+    --color-input-background: rgb(25 26 33 / .85);
+    --color-input: #f8f8f2;
+    --color-input-hover: #ff79c6;
+    --color-danger: #ff5555;
+    --color-danger-dark: #ff6e6e;
+    --color-warning: #f1fa8c;
+    --color-warning-dark: #ffb86c;
+    --color-disabled-background: #44475a;
+    --color-disabled-text: #6272a4;
+    --color-error-background: rgb(25 26 33 / .85);
+    --color-error: #ff5555;
+    --color-status-danger-background: rgb(255 85 85 / .15);
+    --color-status-danger-text: #ff5555;
+    --color-status-danger-accent: #ff5555;
+    --color-status-warning-background: rgb(241 250 140 / .12);
+    --color-status-warning-text: #f1fa8c;
+    --color-status-warning-accent: #f1fa8c;
+    --color-status-info-background: rgb(139 233 253 / .12);
+    --color-status-info-text: #8be9fd;
+    --color-status-info-accent: #8be9fd;
+
+    background:
+        linear-gradient(rgb(40 42 54 / .35), rgb(25 26 33 / .65)),
+        url("login-bg.jpg") center / cover no-repeat fixed,
+        #282a36;
+}
+
+.login-pf .container,
+.login-pf .details {
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 8px 32px rgb(0 0 0 / .45);
+}
+
+.login-pf .container {
+    border: 1px solid rgb(98 114 164 / .5);
+}
+
+.login-pf #brand {
+    color: #bd93f9;
+}
+
+.login-pf .form-control:focus {
+    outline: none;
+    border-color: #ff79c6;
+    box-shadow: 0 0 0 2px rgb(255 121 198 / .35);
+}
+
+.login-pf .pf-v6-c-button.pf-m-primary {
+    font-weight: 600;
+}

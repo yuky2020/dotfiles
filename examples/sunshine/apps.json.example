@@ -1,0 +1,58 @@
+{
+  "env": {
+    "PATH": "$(PATH):$(HOME)/.local/bin"
+  },
+  "apps": [
+    {
+      "name": "Desktop",
+      "image-path": "desktop.png"
+    },
+    {
+      "name": "Low Res Desktop",
+      "image-path": "desktop.png",
+      "prep-cmd": [
+        {
+          "do": "xrandr --output HDMI-1 --mode 1920x1080",
+          "undo": "xrandr --output HDMI-1 --mode 1920x1200"
+        }
+      ]
+    },
+    {
+      "name": "Steam Big Picture",
+      "image-path": "steam.png",
+      "detached": [
+        "sunshine-app.sh steam"
+      ],
+      "prep-cmd": [
+        {
+          "do": "",
+          "undo": "setsid steam steam://close/bigpicture"
+        }
+      ]
+    },
+    {
+      "name": "Heroic (console)",
+      "detached": [
+        "sunshine-app.sh heroic"
+      ],
+      "prep-cmd": [
+        {
+          "do": "",
+          "undo": "pkill -x heroic"
+        }
+      ]
+    },
+    {
+      "name": "ARC Raiders",
+      "detached": [
+        "sunshine-app.sh steam-game 1808500"
+      ]
+    },
+    {
+      "name": "The Witcher 3",
+      "detached": [
+        "sunshine-app.sh steam-game 292030"
+      ]
+    }
+  ]
+}

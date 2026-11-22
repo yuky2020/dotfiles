@@ -144,6 +144,7 @@ The scripts in `bin/` create a 1920x1080 virtual `HEADLESS` monitor and move the
 | `sunshine-disconnect.sh` | On client disconnect (`global_prep_cmd` "undo") |
 | `sunshine-after-sleep.sh` | After suspend (hypridle `after_sleep_cmd`) |
 | `sunshine-send.sh` | By hand or with the keybindings below: moves windows onto the headless monitor |
+| `sunshine-app.sh` | From Sunshine apps (`steam`, `heroic`, `steam-game <appid>`): launches the app and moves its window to workspace 11 on the headless monitor, fullscreen |
 
 `sunshine-send.sh` pulls a window into the stream when it is not visible remotely, for example a window on the second monitor (workspaces 9-10 are not migrated on connect):
 
@@ -158,8 +159,9 @@ Windows land on the active workspace of the headless monitor: 11 when idle, the 
 Setup:
 
 1. Copy `examples/sunshine/sunshine.conf.example` to `~/.config/sunshine/sunshine.conf`.
-2. If you use hypridle, add the line from `examples/sunshine/hypridle-snippet.conf`.
-3. The scripts find the main monitor by its EDID description (`PHYS_DESC="XG27UCS"`), because connector names like `DP-1` can change after kernel or NVIDIA driver updates. Set `PHYS_DESC` in each script to part of your monitor's description (`hyprctl monitors`); if nothing matches they fall back to `DP-1`.
+2. Copy `examples/sunshine/apps.json.example` to `~/.config/sunshine/apps.json` (Desktop, Steam Big Picture, Heroic in console mode, ARC Raiders, The Witcher 3). For another Steam game add an app with `sunshine-app.sh steam-game <appid>`.
+3. If you use hypridle, add the line from `examples/sunshine/hypridle-snippet.conf`.
+4. The scripts find the main monitor by its EDID description (`PHYS_DESC="XG27UCS"`), because connector names like `DP-1` can change after kernel or NVIDIA driver updates. Set `PHYS_DESC` in each script to part of your monitor's description (`hyprctl monitors`); if nothing matches they fall back to `DP-1`.
 
 The scripts work with both the Lua and the classic Hyprland config.
 

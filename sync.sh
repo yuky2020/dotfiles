@@ -39,7 +39,7 @@ sync_dir  "$HOME/.config/hypr"                   "$DOTFILES/config/hypr"
 sync_dir  "$HOME/.config/noctalia"               "$DOTFILES/config/noctalia"
 sync_dir  "$HOME/.config/alacritty"              "$DOTFILES/config/alacritty"
 sync_file "$HOME/.config/ghostty/config.ghostty" "$DOTFILES/config/ghostty/config.ghostty"
-for s in sunshine-start.sh sunshine-connect.sh sunshine-disconnect.sh sunshine-after-sleep.sh; do
+for s in sunshine-start.sh sunshine-connect.sh sunshine-disconnect.sh sunshine-after-sleep.sh sunshine-send.sh; do
     sync_file "$HOME/.local/bin/$s" "$DOTFILES/bin/$s"
 done
 

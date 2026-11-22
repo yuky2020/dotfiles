@@ -9,7 +9,7 @@ set -euo pipefail
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKUP="$HOME/.config/dotfiles-backup-$(date +%Y%m%d-%H%M%S)"
 CONFIGS=(hypr noctalia alacritty ghostty)
-SUNSHINE_SCRIPTS=(sunshine-start.sh sunshine-connect.sh sunshine-disconnect.sh sunshine-after-sleep.sh)
+SUNSHINE_SCRIPTS=(sunshine-start.sh sunshine-connect.sh sunshine-disconnect.sh sunshine-after-sleep.sh sunshine-send.sh)
 
 INSTALL_PACKAGES=1
 INSTALL_SUNSHINE=1

@@ -119,3 +119,9 @@ hl.bind(mainMod .. " + SHIFT + J", cycleWorkspaceLayout)
 ----------------------------------------------------------------------
 ---- FINE CAMBIO DINAMICO LAYOUT ------------------------------------
 ----------------------------------------------------------------------
+
+-- Sunshine/Moonlight: manda finestre sul monitor virtuale HEADLESS
+-- (vedi ~/.local/bin/sunshine-send.sh)
+hl.bind(mainMod .. " + ALT + H",         hl.dsp.exec_cmd("~/.local/bin/sunshine-send.sh"))       -- finestra attiva -> HEADLESS
+hl.bind(mainMod .. " + ALT + SHIFT + H", hl.dsp.exec_cmd("~/.local/bin/sunshine-send.sh pick"))  -- scegli finestra (wofi) -> HEADLESS
+hl.bind(mainMod .. " + ALT + B",         hl.dsp.exec_cmd("~/.local/bin/sunshine-send.sh back"))  -- finestra attiva -> monitor fisico

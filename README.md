@@ -118,6 +118,7 @@ Remove everything with `cockpit/install.sh --remove`.
 | `SUPER + 1..0` / `SHIFT + 1..0` | Go to workspace / move window |
 | `SUPER + M` | Exit Hyprland |
 | `Print` / `ALT + Print` / `CTRL + Print` | Screenshot area / window / monitor |
+| `SUPER + ALT + H` / `ALT + SHIFT + H` / `ALT + B` | Sunshine: send window to headless monitor / pick window / send back (see below) |
 
 ## Noctalia plugins
 
@@ -142,12 +143,23 @@ The scripts in `bin/` create a 1920x1080 virtual `HEADLESS` monitor and move the
 | `sunshine-connect.sh` | On client connect (`global_prep_cmd` "do") |
 | `sunshine-disconnect.sh` | On client disconnect (`global_prep_cmd` "undo") |
 | `sunshine-after-sleep.sh` | After suspend (hypridle `after_sleep_cmd`) |
+| `sunshine-send.sh` | By hand or with the keybindings below: moves windows onto the headless monitor |
+
+`sunshine-send.sh` pulls a window into the stream when it is not visible remotely, for example a window on the second monitor (workspaces 9-10 are not migrated on connect):
+
+| Keys | Command | Action |
+|---|---|---|
+| `SUPER + ALT + H` | `sunshine-send.sh` | Active window to the headless monitor (focus stays) |
+| `SUPER + ALT + SHIFT + H` | `sunshine-send.sh pick` | Pick any window with wofi, move it there and focus it |
+| `SUPER + ALT + B` | `sunshine-send.sh back` | Active window back to the physical monitor |
+
+Windows land on the active workspace of the headless monitor: 11 when idle, the streamed one during a session. `pick` needs `wofi`.
 
 Setup:
 
 1. Copy `examples/sunshine/sunshine.conf.example` to `~/.config/sunshine/sunshine.conf`.
 2. If you use hypridle, add the line from `examples/sunshine/hypridle-snippet.conf`.
-3. The scripts assume the main monitor is `DP-1`. If yours has another name, replace it in the scripts.
+3. The scripts find the main monitor by its EDID description (`PHYS_DESC="XG27UCS"`), because connector names like `DP-1` can change after kernel or NVIDIA driver updates. Set `PHYS_DESC` in each script to part of your monitor's description (`hyprctl monitors`); if nothing matches they fall back to `DP-1`.
 
 The scripts work with both the Lua and the classic Hyprland config.
 

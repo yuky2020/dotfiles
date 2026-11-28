@@ -173,7 +173,7 @@ The scripts work with both the Lua and the classic Hyprland config.
 
 ## KDE components
 
-This setup still relies on parts of KDE. A version without them is developed in [dotfiles-nokde](https://github.com/yuky2020/dotfiles-nokde), which replaces KWallet with gnome-keyring. This repo keeps the KWallet variant and is no longer synced automatically.
+This setup still relies on parts of KDE. A version without them is developed in [kdetox](https://github.com/yuky2020/kdetox), which replaces KWallet with gnome-keyring. This repo keeps the KWallet variant and is no longer synced automatically.
 
 | Component | Used for | Where |
 |---|---|---|

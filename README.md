@@ -169,4 +169,26 @@ The scripts work with both the Lua and the classic Hyprland config.
 
 - Cursor: `Oxygen_Zion`, from the `oxygen-cursors` package.
 - Terminal font: JetBrains Mono.
-- `autostart.lua` unlocks KWallet at login via `pam_kwallet_init`. If you don't use KWallet, remove the last two lines.
+- `autostart.lua` unlocks KWallet at login via `pam_kwallet_init` (see [KDE components](#kde-components)).
+
+## KDE components
+
+This setup still relies on parts of KDE. A version without them is developed in [dotfiles-nokde](https://github.com/yuky2020/dotfiles-nokde), which replaces KWallet with gnome-keyring. This repo keeps the KWallet variant and is no longer synced automatically.
+
+| Component | Used for | Where |
+|---|---|---|
+| KWallet (`kwallet`, `kwallet-pam`) | Secret Service for Chrome, Insync and other apps | `autostart.lua`, `/etc/pam.d/greetd` |
+| KDE platform theme | Qt apps styling (`QT_QPA_PLATFORMTHEME`) | `environment.lua` |
+| KDE Connect | Noctalia `kde-connect` plugin | `config/noctalia/plugins.json` |
+| `xdg-desktop-portal-kde` | Floating rule for its dialogs | `rules.lua` |
+
+### KWallet unlock at login (greetd)
+
+`pam_kwallet_init` in `autostart.lua` can only unlock the wallet if PAM captured the login password. With greetd (Noctalia greeter) that needs two lines in `/etc/pam.d/greetd`, after the `include system-local-login` lines:
+
+```
+auth       optional     pam_kwallet5.so
+session    optional     pam_kwallet5.so auto_start
+```
+
+Without them KWallet asks for its password at every login, and Chrome cannot read its saved logins until the wallet is unlocked. The wallet password must match the login password (change it in `kwalletmanager6`). A greetd or Noctalia greeter update can rewrite this file: check it again if the prompt comes back.
